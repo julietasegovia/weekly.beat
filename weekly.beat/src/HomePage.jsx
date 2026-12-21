@@ -6,6 +6,7 @@ const HomePage = () => {
   const { username, linked, setUsername, clearUsername } = useListenBrainzUser()
   const { tracks, artistOfWeek, albumOfWeek, loading, usingFallback, error } = useWeeklyRecs(username)
   const [usernameInput, setUsernameInput] = useState(username)
+  const [errorDismissed, setErrorDismissed] = useState(false)
 
   const [timeLeft, setTimeLeft] = useState({
     days: 0, hours: 0, minutes: 0, seconds: 0,
@@ -37,6 +38,7 @@ const HomePage = () => {
 
   const handleLink = (e) => {
     e.preventDefault()
+    setErrorDismissed(false)
     setUsername(usernameInput)
   }
 
@@ -107,11 +109,6 @@ const HomePage = () => {
               change
             </button>
           </div>
-          {error && usingFallback && (
-            <p className="text-[11px] text-pink-400/80 normal-case tracking-normal text-left mt-4 w-full">
-              {error}
-            </p>
-          )}
           <div className="w-full mt-12 mb-10 grid grid-cols-1 md:grid-cols-[auto_1fr] gap-8 items-start">
             <div className="flex flex-col items-center gap-3">
               {artistOfWeek?.representativeTrack?.url ? (
@@ -193,12 +190,6 @@ const HomePage = () => {
             </div>
 
             <div className="w-full">
-
-              {usingFallback && (
-                <p className="text-[11px] text-gray-500 normal-case tracking-normal text-left mb-4">
-                  Couldn't load your picks this time.
-                </p>
-              )}
 
               {loading ? (
                 <p className="text-gray-500 text-sm mb-12 text-left">Pulling this week's picks…</p>
@@ -290,6 +281,34 @@ const HomePage = () => {
           </>
         )}
       </div>
+
+      {error && usingFallback && !errorDismissed && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center px-6 bg-black/60 backdrop-blur-sm">
+          <div
+            role="alertdialog"
+            aria-modal="true"
+            aria-labelledby="error-title"
+            aria-describedby="error-message"
+            onKeyDown={(e) => e.key === 'Escape' && setErrorDismissed(true)}
+            className="w-full max-w-sm rounded-3xl bg-gray-900 border border-pink-400/30 shadow-2xl p-6 flex flex-col items-center gap-3"
+          >
+            <h2 id="error-title" className="text-lg font-bold text-pink-300">
+              Couldn't load your picks
+            </h2>
+            <p id="error-message" className="text-sm text-gray-300 break-words max-w-full">
+              {error}
+            </p>
+            <button
+              type="button"
+              autoFocus
+              onClick={() => setErrorDismissed(true)}
+              className="mt-2 bg-gradient-to-r from-green-500 to-emerald-600 text-white font-semibold py-2.5 px-8 rounded-full transition-all duration-300 hover:scale-105"
+            >
+              OK
+            </button>
+          </div>
+        </div>
+      )}
     </main>
   )
 }
