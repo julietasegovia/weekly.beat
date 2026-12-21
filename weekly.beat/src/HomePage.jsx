@@ -2,11 +2,19 @@ import { useState, useEffect } from "react"
 import { useListenBrainzUser } from './auth/useListenBrainzUser'
 import { useWeeklyRecs } from './services/useWeeklyRecs'
 
+// Turns the technical error into a short message for the popup.
+function explainError(error = '') {
+  if (error.startsWith('No listens')) return 'Profile has no data from the last 7 days.'
+  if (error.endsWith('not found')) return "We couldn't find that ListenBrainz username."
+  if (error.startsWith('ListenBrainz API')) return "ListenBrainz isn't responding. Try again in a bit."
+  if (error.startsWith('Backend')) return 'Our server had a problem. Try again in a bit.'
+  return "Couldn't connect. Check your internet and try again."
+}
+
 const HomePage = () => {
   const { username, linked, setUsername, clearUsername } = useListenBrainzUser()
   const { tracks, artistOfWeek, albumOfWeek, loading, usingFallback, error } = useWeeklyRecs(username)
   const [usernameInput, setUsernameInput] = useState(username)
-  const [errorDismissed, setErrorDismissed] = useState(false)
 
   const [timeLeft, setTimeLeft] = useState({
     days: 0, hours: 0, minutes: 0, seconds: 0,
@@ -38,7 +46,6 @@ const HomePage = () => {
 
   const handleLink = (e) => {
     e.preventDefault()
-    setErrorDismissed(false)
     setUsername(usernameInput)
   }
 
@@ -282,26 +289,26 @@ const HomePage = () => {
         )}
       </div>
 
-      {error && usingFallback && !errorDismissed && (
+      {linked && error && usingFallback && (
         <div className="fixed inset-0 z-50 flex items-center justify-center px-6 bg-black/60 backdrop-blur-sm">
           <div
             role="alertdialog"
             aria-modal="true"
             aria-labelledby="error-title"
             aria-describedby="error-message"
-            onKeyDown={(e) => e.key === 'Escape' && setErrorDismissed(true)}
+            onKeyDown={(e) => e.key === 'Escape' && clearUsername()}
             className="w-full max-w-sm rounded-3xl bg-gray-900 border border-pink-400/30 shadow-2xl p-6 flex flex-col items-center gap-3"
           >
             <h2 id="error-title" className="text-lg font-bold text-pink-300">
               Couldn't load your picks
             </h2>
             <p id="error-message" className="text-sm text-gray-300 break-words max-w-full">
-              {error}
+              {explainError(error)}
             </p>
             <button
               type="button"
               autoFocus
-              onClick={() => setErrorDismissed(true)}
+              onClick={clearUsername}
               className="mt-2 bg-gradient-to-r from-green-500 to-emerald-600 text-white font-semibold py-2.5 px-8 rounded-full transition-all duration-300 hover:scale-105"
             >
               OK
