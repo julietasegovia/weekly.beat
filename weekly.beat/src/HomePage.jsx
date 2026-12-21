@@ -4,6 +4,7 @@ import { useWeeklyRecs } from './services/useWeeklyRecs'
 
 // Turns the technical error into a short message for the popup.
 function explainError(error = '') {
+  if (error.startsWith('No picks')) return 'No picks for you yet. Check back soon.'
   if (error.startsWith('No listens')) return 'Profile has no data from the last 7 days.'
   if (error.endsWith('not found')) return "We couldn't find that ListenBrainz username."
   if (error.startsWith('ListenBrainz API')) return "ListenBrainz isn't responding. Try again in a bit."

@@ -85,8 +85,9 @@ export function useWeeklyRecs(username) {
                         ? { ...data.albumOfWeek, imageUrl: data.albumOfWeek.bandcampImageUrl || null }
                         : null,
                 }
-                // An empty week is not cached, so a reload tries again.
-                if (feed.tracks.length) writeWeeklyFeedCache(username, feed)
+                // Thrown before caching, so a reload tries again.
+                if (feed.tracks.length === 0) throw new Error('No picks returned for this profile')
+                writeWeeklyFeedCache(username, feed)
                 applyFeed(feed, { setTracks, setArtistOfWeek, setAlbumOfWeek })
                 setUsingFallback(false)
                 setError(null)
