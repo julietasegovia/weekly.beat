@@ -1,6 +1,7 @@
 import { useState, useEffect } from "react"
 import { useListenBrainzUser } from './auth/useListenBrainzUser'
 import { useWeeklyRecs } from './services/useWeeklyRecs'
+import titleImage from '../title.png'
 
 // Turns the technical error into a short message for the popup.
 function explainError(error = '') {
@@ -66,11 +67,9 @@ const HomePage = () => {
       <div className="relative z-10 w-full max-w-5xl mx-auto px-6 py-16 flex flex-col items-center">
 
       <div className="flex flex-col items-center text-center space-y-4">
-          <div className="text-7xl font-bold flex items-center">
-            <h1 className="ml-4 bg-gradient-to-r from-green-400 via-emerald-400 to-emerald-500 bg-clip-text text-transparent">
-              weekly.beat
-            </h1>
-          </div>
+          <h1 className="w-full max-w-md">
+            <img src={titleImage} alt="weekly.beat" width="450" height="200" className="w-full h-auto" />
+          </h1>
           <p className="text-xl text-pink-300 font-semibold opacity-90 mt-[-1rem]">
             Beat the algorithm.
           </p>
