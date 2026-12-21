@@ -66,8 +66,8 @@ const HomePage = () => {
 
       <div className="relative z-10 w-full max-w-5xl mx-auto px-6 py-16 flex flex-col items-center">
 
-      <div className="flex flex-col items-center text-center space-y-4">
-          <h1 className="w-full max-w-md">
+      <div className="w-full flex flex-col items-center text-center space-y-4">
+          <h1 className="w-full max-w-lg">
             <img src={titleImage} alt="weekly.beat" width="450" height="200" className="w-full h-auto" />
           </h1>
           <p className="text-xl text-pink-300 font-semibold opacity-90 mt-[-1rem]">

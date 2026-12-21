@@ -1,5 +1,10 @@
 @import "tailwindcss";
 
+@theme {
+  --font-sans: "DotGothic16", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "DotGothic16", ui-monospace, monospace;
+}
+
 @keyframes spin-slow-down {
   from { transform: rotate(0deg); }
   to { transform: rotate(1080deg); }
