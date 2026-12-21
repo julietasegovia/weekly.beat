@@ -1,9 +1,9 @@
 import { useState, useEffect } from "react"
-import { useLastfmUser } from './auth/useLastfmUser'
+import { useListenBrainzUser } from './auth/useListenBrainzUser'
 import { useWeeklyRecs } from './services/useWeeklyRecs'
 
 const HomePage = () => {
-  const { username, linked, setUsername, clearUsername } = useLastfmUser()
+  const { username, linked, setUsername, clearUsername } = useListenBrainzUser()
   const { tracks, artistOfWeek, albumOfWeek, loading, usingFallback, error } = useWeeklyRecs(username)
   const [usernameInput, setUsernameInput] = useState(username)
 
@@ -68,15 +68,15 @@ const HomePage = () => {
 
         {!linked && (
           <form onSubmit={handleLink} className="mt-8 flex flex-col items-center gap-3 w-full max-w-sm">
-            <label htmlFor="lastfm-username" className="text-sm text-gray-400">
-              Enter your Last.fm username to pull this week's scrobbles
+            <label htmlFor="listenbrainz-username" className="text-sm text-gray-400">
+              Enter your ListenBrainz username to pull this week's listens
             </label>
             <input
-              id="lastfm-username"
+              id="listenbrainz-username"
               type="text"
               value={usernameInput}
               onChange={(e) => setUsernameInput(e.target.value)}
-              placeholder="last.fm username"
+              placeholder="listenbrainz username"
               autoComplete="username"
               className="w-full rounded-full bg-white/5 border border-white/10 px-5 py-3 text-white placeholder:text-gray-600 focus:outline-none focus:border-emerald-500/50"
             />
@@ -85,7 +85,7 @@ const HomePage = () => {
               disabled={!usernameInput.trim()}
               className="group bg-gradient-to-r from-green-500 to-emerald-600 text-white font-semibold py-3.5 px-8 rounded-full flex items-center gap-3 transition-all duration-300 hover:scale-105 disabled:opacity-40 disabled:hover:scale-100 disabled:cursor-not-allowed"
             >
-              <span className="text-xl">Link Last.fm</span>
+              <span className="text-xl">Link ListenBrainz</span>
               <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 16 16" className="group-hover:translate-x-1 transition-transform duration-300">
                 <path fillRule="evenodd" d="M1 8a.5.5 0 0 1 .5-.5h11.793l-3.147-3.146a.5.5 0 0 1 .708-.708l4 4a.5.5 0 0 1 0 .708l-4 4a.5.5 0 0 1-.708-.708L13.293 8.5H1.5A.5.5 0 0 1 1 8"/>
               </svg>
@@ -196,7 +196,7 @@ const HomePage = () => {
 
               {usingFallback && (
                 <p className="text-[11px] text-gray-500 normal-case tracking-normal text-left mb-4">
-                  Showing example picks — backend not reachable yet.
+                  Couldn't load your picks this time.
                 </p>
               )}
 

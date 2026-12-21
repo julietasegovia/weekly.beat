@@ -114,14 +114,19 @@ def main():
                 f"Note: '{args.tag}' is not in config.TAGS; scraping anyway",
                 file=sys.stderr,
             )
-        print_result(scrape_tag(args.tag, week=wid))
+        results = [scrape_tag(args.tag, week=wid)]
     else:
-        for result in scrape_all(week=wid):
-            print_result(result)
+        results = scrape_all(week=wid)
+    for result in results:
+        print_result(result)
 
     with get_conn() as conn:
         print(f"\nTotal new (unmatched) in DB: {count_new(conn)}")
         print(f"Without a genre: {count_unclassified(conn)} (run: python main.py --classify)")
+
+    # Fail the job instead of publishing an empty week.
+    if all(r.error or r.skipped_robots for r in results):
+        sys.exit("Scrape failed for every tag")
 
 if __name__ == "__main__":
     main()

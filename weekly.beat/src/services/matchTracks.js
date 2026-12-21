@@ -10,7 +10,7 @@ function tokenize(str) {
 function buildUserProfile(weeklySummary) {
     const profile = new Map()
 
-    // Preferred: tags resolved from listened artists (MusicBrainz / Last.fm).
+    // Preferred: tags resolved from listened artists (MusicBrainz).
     const topTags = weeklySummary.topTags || []
     for (const { tag, count } of topTags) {
         for (const token of tokenize(tag)) {

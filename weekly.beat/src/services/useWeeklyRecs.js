@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { getWeeklyActivity } from './lastfmActivity'
+import { getWeeklyActivity } from './listenbrainzActivity'
 import { readWeeklyFeedCache, writeWeeklyFeedCache } from './weeklyFeedCache'
 
 const API_BASE = import.meta.env.VITE_API_BASE_URL || 'http://127.0.0.1:8787'
@@ -14,21 +14,21 @@ function applyFeed(feed, setters) {
     setters.setAlbumOfWeek(feed.albumOfWeek)
 }
 
-export function useWeeklyRecs(lastfmUsername) {
+export function useWeeklyRecs(username) {
     const [tracks, setTracks] = useState(
-        () => readWeeklyFeedCache(lastfmUsername)?.tracks ?? null,
+        () => readWeeklyFeedCache(username)?.tracks ?? null,
     )
     const [artistOfWeek, setArtistOfWeek] = useState(
-        () => readWeeklyFeedCache(lastfmUsername)?.artistOfWeek ?? null,
+        () => readWeeklyFeedCache(username)?.artistOfWeek ?? null,
     )
     const [albumOfWeek, setAlbumOfWeek] = useState(
-        () => readWeeklyFeedCache(lastfmUsername)?.albumOfWeek ?? null,
+        () => readWeeklyFeedCache(username)?.albumOfWeek ?? null,
     )
     const [usingFallback, setUsingFallback] = useState(false)
     const [error, setError] = useState(null)
 
     useEffect(() => {
-        if (!lastfmUsername?.trim()) {
+        if (!username?.trim()) {
             setTracks(null)
             setArtistOfWeek(null)
             setAlbumOfWeek(null)
@@ -37,7 +37,7 @@ export function useWeeklyRecs(lastfmUsername) {
             return
         }
 
-        const cached = readWeeklyFeedCache(lastfmUsername)
+        const cached = readWeeklyFeedCache(username)
         if (cached) {
             applyFeed(cached, { setTracks, setArtistOfWeek, setAlbumOfWeek })
             setUsingFallback(false)
@@ -55,10 +55,10 @@ export function useWeeklyRecs(lastfmUsername) {
 
         async function load() {
             try {
-                const { summary } = await getWeeklyActivity(lastfmUsername)
+                const { summary } = await getWeeklyActivity(username)
 
                 if (summary.topArtists.length === 0) {
-                    throw new Error('No scrobbles found in the last 7 days for this profile')
+                    throw new Error('No listens found in the last 7 days for this profile')
                 }
 
                 const resp = await fetch(`${API_BASE}/api/recs/weekly`, {
@@ -85,7 +85,8 @@ export function useWeeklyRecs(lastfmUsername) {
                         ? { ...data.albumOfWeek, imageUrl: data.albumOfWeek.bandcampImageUrl || null }
                         : null,
                 }
-                writeWeeklyFeedCache(lastfmUsername, feed)
+                // An empty week is not cached, so a reload tries again.
+                if (feed.tracks.length) writeWeeklyFeedCache(username, feed)
                 applyFeed(feed, { setTracks, setArtistOfWeek, setAlbumOfWeek })
                 setUsingFallback(false)
                 setError(null)
@@ -103,13 +104,13 @@ export function useWeeklyRecs(lastfmUsername) {
         return () => {
             cancelled = true
         }
-    }, [lastfmUsername])
+    }, [username])
 
     return {
         tracks,
         artistOfWeek,
         albumOfWeek,
-        loading: !!lastfmUsername && tracks === null,
+        loading: !!username && tracks === null,
         usingFallback,
         error,
     }

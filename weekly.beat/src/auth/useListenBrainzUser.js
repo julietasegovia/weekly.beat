@@ -1,6 +1,6 @@
 import { useCallback, useState } from 'react'
 
-const STORAGE_KEY = 'lastfm_username'
+const STORAGE_KEY = 'listenbrainz_username'
 
 function readStoredUsername() {
     try {
@@ -10,7 +10,7 @@ function readStoredUsername() {
     }
 }
 
-export function useLastfmUser() {
+export function useListenBrainzUser() {
     const [username, setUsernameState] = useState(readStoredUsername)
 
     const setUsername = useCallback((value) => {

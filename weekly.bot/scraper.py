@@ -68,12 +68,14 @@ def scrape_tag(
 
     items = data.get("results") or []
 
+    parsed_ok = 0
     with get_conn() as conn:
         for item in items:
             result.entries_seen += 1
             parsed = from_discover_result(item)
-            if not parsed["guid"]:
+            if not parsed["guid"] or not parsed["link"]:
                 continue
+            parsed_ok += 1
 
             genre, confidence = best_genre(parsed["tags"])
             inserted = insert_candidate(
@@ -97,6 +99,12 @@ def scrape_tag(
                 result.new_candidates += 1
 
         set_feed_state(conn, source, etag=None, last_modified=None)
+
+    if parsed_ok == 0:
+        result.error = (
+            f"none of {len(items)} results could be parsed "
+            "(did Bandcamp change its response format?)"
+        )
 
     return result
 
